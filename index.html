@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arkadaş Grubu Bilgi Yarışması</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a 50%, #090d16);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* Canlı arka plan ışık efektleri */
+        .glow-blob {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(90px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* Glassmorphism kart görünümü */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+        }
+        /* Geçiş animasyonları */
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-fade-in {
+            animation: fadeSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Şık buton hover ve tıklama hissiyatı */
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            border-color: rgba(129, 140, 248, 0.7);
+            background: rgba(99, 102, 241, 0.15);
+        }
+        .option-btn:not(:disabled):active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="text-slate-100 flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Dekoratif arka plan ışıkları -->
+    <div class="glow-blob w-72 h-72 sm:w-96 sm:h-96 bg-fuchsia-600 -top-20 -left-20"></div>
+    <div class="glow-blob w-72 h-72 sm:w-96 sm:h-96 bg-indigo-600 bottom-0 -right-20"></div>
+    <div class="glow-blob w-56 h-56 bg-cyan-500 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-15"></div>
+
+    <!-- Ana Uygulama Kapsayıcısı -->
+    <main class="relative z-10 w-full max-w-xl mx-auto">
+
+        <!-- 1. GİRİŞ EKRANI -->
+        <section id="start-screen" class="glass-card rounded-3xl p-6 sm:p-10 text-center animate-fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-600 shadow-lg shadow-purple-500/30 mb-6 text-4xl">
+                🔥
+            </div>
+            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 mb-4">
+                8 Soruluk Efsane Test
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-100 to-fuchsia-200 bg-clip-text text-transparent mb-3">
+                Ekibi Ne Kadar Tanıyorsun?
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8 max-w-md mx-auto">
+                Caner'in sevmediği sostan Kaan'ın boxer markasına kadar 8 kritik soru seni bekliyor. Bakalım gerçek dost musun, yoksa grupta sessizce mi takılıyorsun?
+            </p>
+            <button id="start-btn" class="w-full sm:w-auto px-10 py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white shadow-xl shadow-indigo-600/30 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+                Yarışmaya Başla 🚀
+            </button>
+        </section>
+
+        <!-- 2. SORU EKRANI -->
+        <section id="quiz-screen" class="glass-card rounded-3xl p-5 sm:p-8 hidden">
+            <!-- Üst Bilgi & İlerleme Çubuğu -->
+            <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-300 mb-3">
+                <span id="question-counter" class="px-3 py-1 rounded-full bg-white/10 text-indigo-200">
+                    Soru 1 / 8
+                </span>
+                <span id="score-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    Skor: 0
+                </span>
+            </div>
+
+            <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden mb-7 border border-white/5">
+                <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-fuchsia-500 via-purple-500 to-cyan-400 rounded-full transition-all duration-500 ease-out"></div>
+            </div>
+
+            <!-- Soru Metni -->
+            <div id="question-container" class="animate-fade-in">
+                <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-white leading-snug mb-6">
+                    Soru yükleniyor...
+                </h2>
+
+                <!-- Şıklar -->
+                <div id="options-list" class="grid grid-cols-1 gap-3.5">
+                    <!-- JS tarafından doldurulacak -->
+                </div>
+
+                <!-- Anlık Geri Bildirim Mesajı -->
+                <div id="feedback-box" class="hidden mt-5 p-3.5 rounded-2xl text-sm font-medium flex items-center gap-2.5 border">
+                    <span id="feedback-icon" class="text-lg"></span>
+                    <span id="feedback-text"></span>
+                </div>
+
+                <!-- Sonraki Soru Butonu -->
+                <div class="mt-6 flex justify-end">
+                    <button id="next-btn" class="hidden w-full sm:w-auto px-8 py-3.5 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white shadow-lg shadow-indigo-500/30 transition-all duration-200 transform active:scale-95 cursor-pointer">
+                        Sonraki Soru →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SONUÇ EKRANI -->
+        <section id="result-screen" class="glass-card rounded-3xl p-6 sm:p-9 hidden">
+            <div class="text-center mb-7 animate-fade-in">
+                <div id="result-emoji" class="text-5xl sm:text-6xl mb-3">🏆</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                    Test Tamamlandı!
+                </h2>
+                <p id="result-message" class="text-sm sm:text-base text-indigo-200 font-medium max-w-md mx-auto">
+                    Sonucun hesaplanıyor...
+                </p>
+
+                <!-- Skor & Yüzde Kartları -->
+                <div class="grid grid-cols-2 gap-3.5 mt-6">
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+                        <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Toplam Skor</div>
+                        <div id="final-score" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">0 / 8</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+                        <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Başarı Oranı</div>
+                        <div id="final-percentage" class="text-2xl sm:text-3xl font-extrabold text-fuchsia-400">%0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cevap Özeti -->
+            <div class="mb-7">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
+                    <span>📋</span> Tüm Sorular ve Doğru Cevaplar
+                </h3>
+                <div id="summary-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                    <!-- JS tarafından doldurulacak -->
+                </div>
+            </div>
+
+            <!-- Tekrar Oyna Butonu -->
+            <button id="restart-btn" class="w-full py-4 rounded-2xl font-bold text-base bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white shadow-xl shadow-purple-600/30 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+                Tekrar Oyna 🔁
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        // Yarışma soruları ve doğru cevaplar (doğru şıkların yerleri farklı indekslere dağıtılmış)
+        const baseQuestions = [
+            {
+                question: "Caner'in sevmediği sos hangisidir?",
+                options: ["Acı sos", "Ranch sos", "Mayonez", "Sarımsaklı mayonez"],
+                correctIndex: 2
+            },
+            {
+                question: "Suat'ın bir önceki telefonu hangisiydi?",
+                options: ["Samsung A52", "Samsung J7", "Redmi Note 10", "iPhone 8"],
+                correctIndex: 1
+            },
+            {
+                question: "Enes'in yiyemediği sebze hangisidir?",
+                options: ["Kabak", "Bamya", "Enginar", "Patlıcan"],
+                correctIndex: 3
+            },
+            {
+                question: "Hasan'ın doğum gününde hangi içecekle fotoğrafı vardır?",
+                options: ["Fuse Tea", "Lipton Ice Tea", "Sprite", "Soğuk kahve"],
+                correctIndex: 0
+            },
+            {
+                question: "Tolga'nın motoru kaç kilometrededir?",
+                options: ["64 bin km", "75 bin km", "88 bin km", "102 bin km"],
+                correctIndex: 2
+            },
+            {
+                question: "Kerem, E90'dan önce hangi araca biniyordu?",
+                options: ["Corolla", "Civic", "Golf", "Megane"],
+                correctIndex: 1
+            },
+            {
+                question: "Hüseyin nerelidir?",
+                options: ["Isparta", "Afyonkarahisar", "Denizli", "Burdur"],
+                correctIndex: 3
+            },
+            {
+                question: "Kaan'ın boxer markası nedir?",
+                options: ["Tutku", "Kom", "Dagi", "Penti"],
+                correctIndex: 0
+            }
+        ];
+
+        const optionLabels = ["A", "B", "C", "D"];
+
+        // Uygulama durum değişkenleri
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let answered = false;
+        let quizData = [];
+
+        // DOM elementleri
+        const startScreen = document.getElementById("start-screen");
+        const quizScreen = document.getElementById("quiz-screen");
+        const resultScreen = document.getElementById("result-screen");
+
+        const startBtn = document.getElementById("start-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const restartBtn = document.getElementById("restart-btn");
+
+        const questionCounter = document.getElementById("question-counter");
+        const scoreBadge = document.getElementById("score-badge");
+        const progressBar = document.getElementById("progress-bar");
+        const questionContainer = document.getElementById("question-container");
+        const questionText = document.getElementById("question-text");
+        const optionsList = document.getElementById("options-list");
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackIcon = document.getElementById("feedback-icon");
+        const feedbackText = document.getElementById("feedback-text");
+
+        const resultEmoji = document.getElementById("result-emoji");
+        const resultMessage = document.getElementById("result-message");
+        const finalScore = document.getElementById("final-score");
+        const finalPercentage = document.getElementById("final-percentage");
+        const summaryList = document.getElementById("summary-list");
+
+        // Şıkları karıştıran yardımcı fonksiyon (Fisher-Yates)
+        function shuffleOptions(questionObj) {
+            const correctText = questionObj.options[questionObj.correctIndex];
+            const shuffled = [...questionObj.options];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return {
+                question: questionObj.question,
+                options: shuffled,
+                correctIndex: shuffled.indexOf(correctText)
+            };
+        }
+
+        // Oyunu başlat / sıfırla
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            answered = false;
+
+            // Her oyunda doğru şıkların yerini yeniden karıştır
+            quizData = baseQuestions.map(shuffleOptions);
+
+            startScreen.classList.add("hidden");
+            resultScreen.classList.add("hidden");
+            quizScreen.classList.remove("hidden");
+
+            updateScoreBadge();
+            renderQuestion();
+        }
+
+        function updateScoreBadge() {
+            scoreBadge.textContent = `Skor: ${score}`;
+        }
+
+        // Aktif soruyu ekrana bas
+        function renderQuestion() {
+            answered = false;
+            const current = quizData[currentQuestionIndex];
+            const total = quizData.length;
+
+            questionCounter.textContent = `Soru ${currentQuestionIndex + 1} / ${total}`;
+            const progressPercent = (currentQuestionIndex / total) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Animasyonu yeniden tetikle
+            questionContainer.classList.remove("animate-fade-in");
+            void questionContainer.offsetWidth;
+            questionContainer.classList.add("animate-fade-in");
+
+            questionText.textContent = current.question;
+            optionsList.innerHTML = "";
+            feedbackBox.classList.add("hidden");
+            nextBtn.classList.add("hidden");
+            nextBtn.textContent = currentQuestionIndex === total - 1 ? "Sonuçları Gör 🏆" : "Sonraki Soru →";
+
+            current.options.forEach((option, index) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn w-full text-left p-4 rounded-2xl border border-white/15 bg-white/5 text-slate-100 flex items-center gap-3.5 cursor-pointer";
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-9 h-9 rounded-xl bg-white/10 text-indigo-200 font-bold text-sm flex items-center justify-center border border-white/10">
+                        ${optionLabels[index]}
+                    </span>
+                    <span class="font-medium text-sm sm:text-base flex-1">${option}</span>
+                    <span class="status-icon text-lg flex-shrink-0"></span>
+                `;
+                btn.addEventListener("click", () => selectOption(index, btn));
+                optionsList.appendChild(btn);
+            });
+        }
+
+        // Şık seçildiğinde çalışır
+        function selectOption(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const current = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === current.correctIndex;
+            const allButtons = optionsList.querySelectorAll("button");
+
+            // İlerleme çubuğunu mevcut soruyu tamamlamış gibi güncelle
+            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Cevabı özet için kaydet
+            userAnswers.push({
+                question: current.question,
+                selected: current.options[selectedIndex],
+                correct: current.options[current.correctIndex],
+                isCorrect
+            });
+
+            // Tüm butonları devre dışı bırak
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove("cursor-pointer");
+                const badge = btn.querySelector("span:first-child");
+                const icon = btn.querySelector(".status-icon");
+
+                if (idx === current.correctIndex) {
+                    btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 text-emerald-100 flex items-center gap-3.5 shadow-lg shadow-emerald-900/20";
+                    badge.className = "flex-shrink-0 w-9 h-9 rounded-xl bg-emerald-500 text-white font-bold text-sm flex items-center justify-center";
+                    icon.textContent = "✅";
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-500/20 text-rose-100 flex items-center gap-3.5 shadow-lg shadow-rose-900/20";
+                    badge.className = "flex-shrink-0 w-9 h-9 rounded-xl bg-rose-500 text-white font-bold text-sm flex items-center justify-center";
+                    icon.textContent = "❌";
+                } else {
+                    btn.classList.add("opacity-45");
+                }
+            });
+
+            // Anlık geri bildirim kutusu
+            feedbackBox.classList.remove("hidden");
+            if (isCorrect) {
+                score++;
+                updateScoreBadge();
+                feedbackBox.className = "mt-5 p-3.5 rounded-2xl text-sm font-medium flex items-center gap-2.5 border border-emerald-400/40 bg-emerald-500/15 text-emerald-200";
+                feedbackIcon.textContent = "🎉";
+                feedbackText.textContent = "Helal olsun! Doğru cevabı yapıştırdın.";
+            } else {
+                feedbackBox.className = "mt-5 p-3.5 rounded-2xl text-sm font-medium flex items-center gap-2.5 border border-rose-400/40 bg-rose-500/15 text-rose-200";
+                feedbackIcon.textContent = "😅";
+                feedbackText.textContent = `Olmadı! Doğru cevap: ${current.options[current.correctIndex]}`;
+            }
+
+            // Sonraki soru butonunu göster
+            nextBtn.classList.remove("hidden");
+        }
+
+        // Sonraki soruya geç veya sonuç ekranını aç
+        function handleNext() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Sonuç ekranını oluştur
+        function showResults() {
+            quizScreen.classList.add("hidden");
+            resultScreen.classList.remove("hidden");
+
+            const total = quizData.length;
+            const percent = Math.round((score / total) * 100);
+
+            finalScore.textContent = `${score} / ${total}`;
+            finalPercentage.textContent = `%${percent}`;
+
+            // Esprili sonuç mesajları
+            if (score === total) {
+                resultEmoji.textContent = "👑";
+                resultMessage.textContent = "Efsane! Grubun ayaklı ansiklopedisi sensin, senden hiçbir detay kaçmıyor!";
+            } else if (score >= 6) {
+                resultEmoji.textContent = "🔥";
+                resultMessage.textContent = "Çok iyi! Ekibin has adamlarından birisin, neredeyse tüm sırları biliyorsun.";
+            } else if (score >= 4) {
+                resultEmoji.textContent = "😎";
+                resultMessage.textContent = "İdare eder! Grupta takılıyorsun ama bazı detayları WhatsApp'ta kaçırmışsın.";
+            } else if (score >= 2) {
+                resultEmoji.textContent = "🤔";
+                resultMessage.textContent = "Buluşmalara biraz daha sık gelmen lazım, ekibi unutmaya başlamışsın!";
+            } else {
+                resultEmoji.textContent = "🤡";
+                resultMessage.textContent = "Kardeşim sen yanlış gruba mı düştün? Bu skorla çayları sen ısmarlarsın!";
+            }
+
+            // Özet listesi
+            summaryList.innerHTML = "";
+            userAnswers.forEach((item, idx) => {
+                const card = document.createElement("div");
+                card.className = `p-3.5 rounded-2xl border text-sm ${
+                    item.isCorrect
+                        ? "bg-emerald-500/10 border-emerald-500/30"
+                        : "bg-rose-500/10 border-rose-500/30"
+                }`;
+                card.innerHTML = `
+                    <div class="font-semibold text-white mb-1 flex items-start gap-2">
+                        <span>${item.isCorrect ? "✅" : "❌"}</span>
+                        <span>${idx + 1}. ${item.question}</span>
+                    </div>
+                    <div class="pl-6 text-xs sm:text-sm space-y-0.5">
+                        ${
+                            !item.isCorrect
+                                ? `<div class="text-rose-300">Senin cevabın: <span class="font-medium">${item.selected}</span></div>`
+                                : ""
+                        }
+                        <div class="text-emerald-300">Doğru cevap: <span class="font-bold">${item.correct}</span></div>
+                    </div>
+                `;
+                summaryList.appendChild(card);
+            });
+        }
+
+        // Olay dinleyicileri
+        startBtn.addEventListener("click", startQuiz);
+        nextBtn.addEventListener("click", handleNext);
+        restartBtn.addEventListener("click", startQuiz);
+    </script>
+</body>
+</html>
